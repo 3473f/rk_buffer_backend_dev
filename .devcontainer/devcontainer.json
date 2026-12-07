@@ -1,0 +1,84 @@
+{
+  "name": "Rockchip Buffer Backend",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "..",
+    "args": {
+      "ROS_DISTRO": "lyrical",
+      "USERNAME": "ros",
+      "USER_UID": "1000",
+      "USER_GID": "1000"
+    }
+  },
+  "remoteUser": "ros",
+  "updateRemoteUserUID": true,
+
+  "workspaceMount": "source=${localWorkspaceFolder},target=/ros2_ws,type=bind",
+  "workspaceFolder": "/ros2_ws",
+
+  "runArgs": [
+    "--ipc=host",
+    "--network=host",
+    "--cap-add=SYS_PTRACE",
+    // Groups for Accelerator access.
+    "--group-add=44",
+    "--group-add=105",
+    // DMA heaps
+    "--device=/dev/dma_heap/system",
+    "--device=/dev/dma_heap/cma",
+    // RGA
+    "--device=/dev/rga",
+    // MPP
+    "--device=/dev/mpp_service",
+    // NPU
+    "--device=/dev/dri"
+  ],
+  "containerEnv": {
+    "ROS_DOMAIN_ID": "42",
+    "RMW_IMPLEMENTATION": "rmw_fastrtps_cpp"
+  },
+  "mounts": [
+    "source=ros2-lyrical-ccache,target=/home/ros/.ccache,type=volume"
+  ],
+
+  // Pick up dependencies of packages added after the image was built.
+  "postCreateCommand": "sudo chown ros:ros /home/ros/.ccache && sudo apt-get update && rosdep update --rosdistro lyrical && rosdep install --from-paths src --ignore-src -y --rosdistro lyrical",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools-extension-pack",
+        "ms-vscode.cmake-tools",
+        "llvm-vs-code-extensions.vscode-clangd",
+        "nvidia.nsight-vscode-edition",
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "redhat.vscode-xml",
+        "redhat.vscode-yaml",
+        "ms-iot.vscode-ros"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "C_Cpp.intelliSenseEngine": "disabled",
+        "clangd.arguments": [
+          "--compile-commands-dir=${workspaceFolder}/build",
+          "--background-index",
+          "--header-insertion=never"
+        ],
+        "cmake.configureOnOpen": false,
+        "python.analysis.extraPaths": [
+          "/opt/ros/lyrical/lib/python3/dist-packages"
+        ],
+        "files.associations": {
+          "*.msg": "plaintext",
+          "*.srv": "plaintext"
+        },
+        "files.watcherExclude": {
+          "**/build/**": true,
+          "**/install/**": true,
+          "**/log/**": true
+        }
+      }
+    }
+  }
+}

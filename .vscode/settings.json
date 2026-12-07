@@ -1,0 +1,6 @@
+{
+    "python.autoComplete.extraPaths": [
+        "/opt/ros/lyrical/lib/python3.14/site-packages"
+    ],
+    "cmake.sourceDirectory": "/ros2_ws/src/rosidl_buffer_backends/tensor_msgs"
+}
